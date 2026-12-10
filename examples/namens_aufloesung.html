@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>RC Embeddable - Namensauflösung</title>
+  <title>RC Embeddable – Active Directory Adressbuch &amp; Namensauflösung</title>
   <style>
     :root {
       --bg: #f4f6f9;
@@ -15,6 +15,9 @@
       --primary-light: #e8f4fc;
       --accent: #0f766e;
       --accent-light: #e6f6f4;
+      --warn-bg: #fffbeb;
+      --warn-border: #f59e0b;
+      --warn-text: #78350f;
     }
 
     * {
@@ -45,7 +48,7 @@
 
     header h1 {
       margin: 0 0 0.4rem 0;
-      font-size: 1.85rem;
+      font-size: 1.8rem;
       font-weight: 700;
     }
 
@@ -82,6 +85,43 @@
       color: #0f172a;
     }
 
+    .usecase-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
+      gap: 1rem;
+      margin: 1rem 0 1.25rem 0;
+    }
+
+    .usecase-item {
+      background: #f8fafc;
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 1rem;
+    }
+
+    .usecase-item strong {
+      display: block;
+      color: #0f172a;
+      margin-bottom: 0.35rem;
+      font-size: 0.98rem;
+    }
+
+    .usecase-item p {
+      margin: 0;
+      font-size: 0.92rem;
+      color: var(--muted);
+    }
+
+    .notice-box {
+      background: var(--warn-bg);
+      border-left: 4px solid var(--warn-border);
+      color: var(--warn-text);
+      padding: 0.85rem 1rem;
+      border-radius: 0 6px 6px 0;
+      font-size: 0.92rem;
+      margin-top: 1rem;
+    }
+
     .diagram-wrap {
       background: #f8fafc;
       border: 1px solid var(--border);
@@ -89,6 +129,7 @@
       padding: 1rem;
       overflow-x: auto;
       text-align: center;
+      margin-top: 1rem;
     }
 
     .diagram-wrap svg {
@@ -142,6 +183,11 @@
       font-weight: 600;
       background: var(--primary-light);
       color: var(--primary);
+    }
+
+    .badge-green {
+      background: var(--accent-light);
+      color: var(--accent);
     }
 
     .tester-row {
@@ -208,24 +254,64 @@
 
 <header>
   <div class="container">
-    <h1>RC Embeddable - Namensauflösung</h1>
-    <p>Clientseitige Caller-ID-Auflösung und Verzeichnissuche über die RingCentral <code style="background:rgba(255,255,255,0.18);padding:2px 6px;border-radius:4px;">postMessage</code>-API</p>
+    <h1>RC Embeddable – Active Directory Adressbuch &amp; Namensauflösung</h1>
+    <p>Anwendungsfall: Live-Suche und Caller-ID-Auflösung für nicht in RingEX lizenzierte AD-Mitarbeiter ohne Cloud-Replikation</p>
   </div>
 </header>
 
 <main class="container">
 
-  <!-- Architektur-Grafik -->
+  <!-- Abschnitt 1: Anwendungsfall -->
   <section class="card">
-    <h2>1. Funktionsweise: Kontakt- &amp; API-Datenfluss</h2>
+    <h2>1. Anwendungsfall &amp; Zielsetzung</h2>
     <p>
-      Das eingebettete RingCentral-Softphone (unten rechts) läuft in einem isolierten <code class="inline">&lt;iframe&gt;</code>.
-      Über einen registrierten Third-Party-Kontaktdienst kommuniziert diese Webseite per <code class="inline">rc-post-message-request</code>
-      und <code class="inline">rc-post-message-response</code> mit dem Widget und reichert Rufnummern in Echtzeit mit Namen an.
+      In vielen Unternehmensumgebungen nutzt nur ein Teil der gesamten Belegschaft eine aktive <strong>RingCentral RingEX-Lizenz</strong>,
+      während alle Mitarbeiter im zentralen <strong>Active Directory (AD)</strong> gepflegt sind. Das standardmäßige SCIM-/AD-Provisioning
+      synchronisiert jedoch ausschließlich lizenzierte RingEX-Benutzer in das interne Firmenverzeichnis.
+    </p>
+
+    <div class="usecase-grid">
+      <div class="usecase-item">
+        <strong>Ausgangslage</strong>
+        <p>
+          Mitarbeiter ohne RingEX-Lizenz (z. B. an Bestandstelefonanlagen, in Filialen oder im Außendienst) erscheinen nicht im
+          Standard-Firmenverzeichnis von RingCentral und sind bei Anrufen nur als bloße Rufnummer sichtbar.
+        </p>
+      </div>
+      <div class="usecase-item">
+        <strong>Lösungsansatz</strong>
+        <p>
+          Statt Tausende AD-Datensätze in die RingCentral-Cloud zu replizieren, bindet diese Web-Oberfläche <strong>RC Embeddable</strong> ein
+          und verknüpft das Softphone per <code class="inline">postMessage</code> direkt mit einem internen AD-Verzeichnisdienst.
+        </p>
+      </div>
+      <div class="usecase-item">
+        <strong>Mehrwert im Alltag</strong>
+        <p>
+          RingEX-Anwender finden jeden AD-Kollegen sofort per Name oder Durchwahl im Dialpad, starten Anrufe per Klick und sehen bei
+          eingehenden sowie ausgehenden Gesprächen unmittelbar den aufgelösten Namen.
+        </p>
+      </div>
+    </div>
+
+    <div class="notice-box">
+      <strong>Architektur-Hinweis:</strong> Die Namensauflösung erfolgt clientseitig im Browser-Widget.
+      Klingeln parallel ein natives Tischtelefon oder die mobile RingCentral-App, greift die Browser-Auflösung dort nicht –
+      für eine endgeräteübergreifende Caller-ID wäre zusätzlich ein zentraler Sync in die RingEX Company Contacts erforderlich.
+    </div>
+  </section>
+
+  <!-- Abschnitt 2: Architektur-Grafik -->
+  <section class="card">
+    <h2>2. Architektur &amp; Datenfluss im Browser</h2>
+    <p>
+      Das eingebettete Softphone (unten rechts) kommuniziert über das RingCentral <code class="inline">rc-post-message</code>-Protokoll
+      mit dieser Host-Seite. In dieser Demo-Seite antwortet ein lokaler JavaScript-Adapter mit hinterlegten AD-Testkontakten;
+      im Produktivbetrieb leitet derselbe Adapter die Anfragen per <code class="inline">fetch()</code> an einen internen AD-REST-Proxy oder Microsoft Graph weiter.
     </p>
 
     <div class="diagram-wrap">
-      <svg width="860" height="230" viewBox="0 0 860 230" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Architekturdiagramm RC Embeddable Namensauflösung">
+      <svg width="860" height="235" viewBox="0 0 860 235" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Architekturdiagramm Active Directory Namensauflösung im RC Embeddable">
         <defs>
           <marker id="arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
             <path d="M 0 1 L 10 5 L 0 9 z" fill="#066fac" />
@@ -235,82 +321,115 @@
           </marker>
         </defs>
 
-        <!-- Box 1: Anruf / Suche -->
-        <rect x="15" y="45" width="210" height="140" rx="10" fill="#ffffff" stroke="#cbd5e1" stroke-width="2" />
-        <rect x="15" y="45" width="210" height="34" rx="10" fill="#334155" />
-        <text x="120" y="67" text-anchor="middle" fill="#ffffff" font-size="13" font-weight="bold">1. Anruf / Dialpad</text>
-        <text x="120" y="106" text-anchor="middle" fill="#1e293b" font-size="12" font-weight="600">Eingehend: 04022897966</text>
-        <text x="120" y="128" text-anchor="middle" fill="#526077" font-size="11">oder Suche: „Tobi“ / „John“</text>
-        <text x="120" y="158" text-anchor="middle" fill="#066fac" font-size="11" font-weight="600">WebRTC / SIP Event</text>
+        <!-- Box 1: Nicht-lizenzierter AD-User / Telefonie -->
+        <rect x="15" y="40" width="215" height="150" rx="10" fill="#ffffff" stroke="#cbd5e1" stroke-width="2" />
+        <rect x="15" y="40" width="215" height="34" rx="10" fill="#334155" />
+        <text x="122" y="62" text-anchor="middle" fill="#ffffff" font-size="12.5" font-weight="bold">1. AD-Mitarbeiter (ohne RC)</text>
+        <text x="122" y="102" text-anchor="middle" fill="#1e293b" font-size="12" font-weight="600">Ruft an: 040 22897966</text>
+        <text x="122" y="124" text-anchor="middle" fill="#526077" font-size="11">oder Suche im Dialpad: „Tobi“</text>
+        <text x="122" y="156" text-anchor="middle" fill="#066fac" font-size="11" font-weight="600">Signalisierung (national / E.164)</text>
 
         <!-- Pfeil 1 -> 2 -->
-        <line x1="225" y1="115" x2="295" y2="115" stroke="#066fac" stroke-width="2.2" marker-end="url(#arrow)" />
+        <line x1="230" y1="115" x2="295" y2="115" stroke="#066fac" stroke-width="2.2" marker-end="url(#arrow)" />
 
         <!-- Box 2: RC Embeddable Widget -->
-        <rect x="300" y="30" width="250" height="170" rx="10" fill="#e8f4fc" stroke="#066fac" stroke-width="2" />
-        <rect x="300" y="30" width="250" height="34" rx="10" fill="#066fac" />
-        <text x="425" y="52" text-anchor="middle" fill="#ffffff" font-size="13" font-weight="bold">2. RC Embeddable Iframe</text>
-        <text x="425" y="90" text-anchor="middle" fill="#0f172a" font-size="12" font-weight="600">Third-Party Service Bridge</text>
-        <text x="425" y="114" text-anchor="middle" fill="#1e293b" font-size="11">• /contacts (Verzeichnis-Sync)</text>
-        <text x="425" y="134" text-anchor="middle" fill="#1e293b" font-size="11">• /contacts/match (Caller-ID)</text>
-        <text x="425" y="154" text-anchor="middle" fill="#1e293b" font-size="11">• /contacts/search (Live-Suche)</text>
-        <text x="425" y="182" text-anchor="middle" fill="#0f766e" font-size="11" font-weight="700">Zeigt: „TobiWan“ statt Nummer</text>
+        <rect x="300" y="25" width="255" height="180" rx="10" fill="#e8f4fc" stroke="#066fac" stroke-width="2" />
+        <rect x="300" y="25" width="255" height="34" rx="10" fill="#066fac" />
+        <text x="427" y="47" text-anchor="middle" fill="#ffffff" font-size="12.5" font-weight="bold">2. RC Embeddable (RingEX)</text>
+        <text x="427" y="85" text-anchor="middle" fill="#0f172a" font-size="12" font-weight="600">Dienst: „AD-Verzeichnis“</text>
+        <text x="427" y="110" text-anchor="middle" fill="#1e293b" font-size="11">• /contacts (Adressbuch-Tab)</text>
+        <text x="427" y="130" text-anchor="middle" fill="#1e293b" font-size="11">• /contacts/match (Caller-ID)</text>
+        <text x="427" y="150" text-anchor="middle" fill="#1e293b" font-size="11">• /contacts/search (Live-Suche)</text>
+        <text x="427" y="182" text-anchor="middle" fill="#0f766e" font-size="11" font-weight="700">Anzeige: „TobiWan“ statt Nummer</text>
 
         <!-- Pfeil 2 -> 3 (Request) -->
-        <line x1="550" y1="90" x2="625" y2="90" stroke="#066fac" stroke-width="2.2" marker-end="url(#arrow)" />
-        <text x="588" y="80" text-anchor="middle" fill="#066fac" font-size="10" font-weight="600">Request</text>
+        <line x1="555" y1="90" x2="625" y2="90" stroke="#066fac" stroke-width="2.2" marker-end="url(#arrow)" />
+        <text x="590" y="79" text-anchor="middle" fill="#066fac" font-size="10" font-weight="600">Request</text>
 
         <!-- Pfeil 3 -> 2 (Response) -->
-        <line x1="625" y1="145" x2="550" y2="145" stroke="#0f766e" stroke-width="2.2" marker-end="url(#arrow-green)" />
-        <text x="588" y="162" text-anchor="middle" fill="#0f766e" font-size="10" font-weight="600">Response</text>
+        <line x1="625" y1="145" x2="555" y2="145" stroke="#0f766e" stroke-width="2.2" marker-end="url(#arrow-green)" />
+        <text x="590" y="162" text-anchor="middle" fill="#0f766e" font-size="10" font-weight="600">Response</text>
 
         <!-- Box 3: Host-Seite / AD-Adapter -->
-        <rect x="630" y="45" width="215" height="140" rx="10" fill="#e6f6f4" stroke="#0f766e" stroke-width="2" />
-        <rect x="630" y="45" width="215" height="34" rx="10" fill="#0f766e" />
-        <text x="737" y="67" text-anchor="middle" fill="#ffffff" font-size="13" font-weight="bold">3. Verzeichnis-Adapter</text>
-        <text x="737" y="105" text-anchor="middle" fill="#0f172a" font-size="12" font-weight="600">E.164 Normalisierung</text>
-        <text x="737" y="126" text-anchor="middle" fill="#1e293b" font-size="11">040... / +49(0)40... → +4940...</text>
-        <text x="737" y="152" text-anchor="middle" fill="#0f766e" font-size="11" font-weight="600">Abgleich gegen AD / Kontaktliste</text>
+        <rect x="630" y="40" width="215" height="150" rx="10" fill="#e6f6f4" stroke="#0f766e" stroke-width="2" />
+        <rect x="630" y="40" width="215" height="34" rx="10" fill="#0f766e" />
+        <text x="737" y="62" text-anchor="middle" fill="#ffffff" font-size="12.5" font-weight="bold">3. Host-Adapter / AD-Proxy</text>
+        <text x="737" y="102" text-anchor="middle" fill="#0f172a" font-size="12" font-weight="600">Kein Cloud-Export nötig</text>
+        <text x="737" y="124" text-anchor="middle" fill="#1e293b" font-size="11">040... / +49(0)40... → +4940...</text>
+        <text x="737" y="154" text-anchor="middle" fill="#0f766e" font-size="11" font-weight="600">Live-Abgleich gegen AD-Daten</text>
       </svg>
     </div>
   </section>
 
-  <!-- Dokumentation der Endpunkte -->
+  <!-- Abschnitt 3: Technische Bausteine -->
   <section class="card">
-    <h2>2. Implementierte Schnittstellen-Endpunkte</h2>
+    <h2>3. Implementierte Schnittstellen &amp; Rufnummern-Normalisierung</h2>
     <div class="grid-2">
       <div class="endpoint-box">
         <code>/contacts</code>
         <p style="margin:0.4rem 0 0 0;font-size:0.92rem;">
-          Liefert beim Synchronisieren alle Einträge inklusive <code class="inline">syncTimestamp</code> an den Kontakte-Tab unter der Quelle <strong>AD-Verzeichnis</strong>.
+          Befüllt im Softphone den Tab <strong>Kontakte → AD-Verzeichnis</strong>. Jeder Kontakt trägt exakt den Typ
+          <code class="inline">AD-Verzeichnis</code> sowie einen aktuellen <code class="inline">syncTimestamp</code>.
         </p>
       </div>
       <div class="endpoint-box">
         <code>/contacts/match</code>
         <p style="margin:0.4rem 0 0 0;font-size:0.92rem;">
-          Wird bei jedem eingehenden und ausgehenden Anruf ausgelöst. Normalisiert nationale Formate (<code class="inline">040...</code>) auf E.164 (<code class="inline">+4940...</code>) und liefert den Namen zurück.
+          Wird bei jedem eingehenden und ausgehenden Anruf ausgelöst. Auch wenn der Trunk national (<code class="inline">040...</code>)
+          signalisiert, findet der Adapter den E.164-Eintrag (<code class="inline">+4940...</code>) und liefert den Namen zurück.
         </p>
       </div>
       <div class="endpoint-box">
         <code>/contacts/search</code>
         <p style="margin:0.4rem 0 0 0;font-size:0.92rem;">
-          Durchsucht die hinterlegten Kontakte in Echtzeit nach Namen oder Rufnummernfragmenten, sobald im Dialpad oder Adressbuch getippt wird.
+          Ermöglicht die Echtzeitsuche nach Namen oder Durchwahl-Teilen direkt beim Tippen im Dialpad – ideal für große AD-Umgebungen
+          mit über 10.000 Objekten.
         </p>
       </div>
       <div class="endpoint-box">
-        <code>rc-post-message-response</code>
+        <code>E.164-Normalisierung</code>
         <p style="margin:0.4rem 0 0 0;font-size:0.92rem;">
-          Beantwortet jede eingehende <code class="inline">rc-post-message-request</code>-Anfrage des Widgets anhand ihrer eindeutigen <code class="inline">requestId</code>.
+          Bereinigt typische AD-Schreibweisen wie <code class="inline">+49 (0) 40 22897966</code>, <code class="inline">004940...</code>
+          oder <code class="inline">040...</code> automatisch auf einheitliches <code class="inline">+4940...</code>.
         </p>
       </div>
     </div>
+
+    <h3 style="margin-top:1.4rem;">Übergang vom Prototyp zum produktiven Active Directory</h3>
+    <table>
+      <thead>
+        <tr>
+          <th>Bereich</th>
+          <th>Aktueller Prototyp (Diese Seite)</th>
+          <th>Produktivbetrieb (Intranet / CRM)</th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr>
+          <td><strong>Datenquelle</strong></td>
+          <td>Hart-kodiertes Array (<code class="inline">HARDCODED_CONTACTS</code>)</td>
+          <td>Interner AD-REST-Proxy (LDAP) oder Microsoft Graph API</td>
+        </tr>
+        <tr>
+          <td><strong>Abfrageart</strong></td>
+          <td>Synchroner Filter im Browser-Speicher</td>
+          <td>Asynchroner <code class="inline">fetch()</code>-Aufruf im <code class="inline">message</code>-Listener</td>
+        </tr>
+        <tr>
+          <td><strong>Dublettenschutz</strong></td>
+          <td>Nur nicht-lizenzierte Testkontakte hinterlegt</td>
+          <td>AD-Filter schließt lizenzierte RingEX-User-Gruppe aus</td>
+        </tr>
+      </tbody>
+    </table>
   </section>
 
-  <!-- Hinterlegte Kontakte & Live-Tester -->
+  <!-- Abschnitt 4: Testkontakte, Live-Tester & Debug-Log -->
   <section class="card">
-    <h2>3. Hinterlegte Kontakte &amp; Rufnummern-Tester</h2>
+    <h2>4. Hinterlegte AD-Testkontakte &amp; Live-Diagnose</h2>
     <p>
-      Öffne das Widget unten rechts und wechsle in den Tab <strong>Kontakte → AD-Verzeichnis</strong>.
+      Öffne das Widget unten rechts und wähle unter <strong>Kontakte → AD-Verzeichnis</strong>, oder tippe im Dialpad
+      <code class="inline">Tobi</code>, <code class="inline">John</code> bzw. <code class="inline">04022897966</code> ein.
     </p>
 
     <table>
@@ -318,8 +437,8 @@
         <tr>
           <th>Name</th>
           <th>Rufnummer (E.164)</th>
-          <th>Nationale Schreibweise</th>
-          <th>Verzeichnis-Typ</th>
+          <th>Nationale Signalisierung</th>
+          <th>Status</th>
         </tr>
       </thead>
       <tbody>
@@ -327,18 +446,18 @@
           <td><strong>TobiWan</strong></td>
           <td><code class="inline">+494022897966</code></td>
           <td><code class="inline">040 22897966</code></td>
-          <td><span class="badge">AD-Verzeichnis</span></td>
+          <td><span class="badge badge-green">Aktiv im AD-Verzeichnis</span></td>
         </tr>
         <tr>
           <td><strong>John Wick</strong></td>
           <td><code class="inline">+494082211752</code></td>
           <td><code class="inline">040 82211752</code></td>
-          <td><span class="badge">AD-Verzeichnis</span></td>
+          <td><span class="badge badge-green">Aktiv im AD-Verzeichnis</span></td>
         </tr>
       </tbody>
     </table>
 
-    <h3 style="margin-top:1.4rem;">Lokaler Normalisierungs- &amp; Lookup-Test</h3>
+    <h3 style="margin-top:1.4rem;">Rufnummern-Normalisierung &amp; Lookup testen</h3>
     <div class="tester-row">
       <input type="text" id="testNumberInput" value="04022897966" placeholder="z. B. 04022897966 oder +49 (0) 40 82211752" />
       <button type="button" id="runTestBtn">Auflösung testen</button>
@@ -350,7 +469,7 @@
 
 </main>
 
-<!-- RingCentral Embeddable + Korrigierte postMessage-Bridge -->
+<!-- RingCentral Embeddable + postMessage-Bridge -->
 <script>
   (function () {
     const RC_CLIENT_ID = "eme64bI1p4zbBSFzCFjyDS";
